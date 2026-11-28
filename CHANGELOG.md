@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-11-28
+
+- Dashboard: `scope.py dashboard` writes `docs/scope/reports/dashboard.html`, an offline page generated
+  from the artifacts: status, gates, releases, story board, interactive traceability graph (business goal
+  → requirement → criterion → story → test, with ADRs, CRs and register items), criterion × story matrix,
+  review cycles and findings, register, CRs, history, Mermaid source. Refreshed by every command
+  (`dashboard.auto`), live view with `--serve`, data with `--json`; kept out of git.
+- `scope.py trace` adds Mermaid diagrams per release to `reports/trace.md`.
+- Stories list their tests as `test_name → AC-n` so the graph reaches the tests.
+
 ## 0.1.1 — 2026-11-28
 
 - Fix (Windows): when `scope.py` switched to `.scope/.venv`, a failed check or refused gate returned exit

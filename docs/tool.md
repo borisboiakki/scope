@@ -22,7 +22,7 @@ when PyYAML is missing. Output is short plain text; exit code 1 means refused or
 | `extract <ids…>` | Prints the text of requirements, criteria, BRs, ADRs, story definitions, epics, releases, register rows, CRs. |
 | `impact <ids…>` | Requirements, stories, epics, releases, ADRs, CRs and register items affected by the ids. |
 | `next-id <prefix>` | Next free id: `FR`, `NFR`, `BR`, `ADR`, `EP`, `ST`, `CR`, `ASM`, `OQ`, `R`, or `FR-3.` for a criterion. |
-| `trace` | Writes `reports/trace.md` (requirement → criteria → stories → done, per release). |
+| `trace` | Writes `reports/trace.md` (requirement → criteria → stories → done, per release) with Mermaid diagrams per release. |
 | `remaining` | Writes `reports/remaining.md` (open requirements and stories per release, carry-over, CRs, register). |
 | `register [list] [--open]` | Lists assumptions and open questions. |
 
@@ -42,6 +42,7 @@ when PyYAML is missing. Output is short plain text; exit code 1 means refused or
 | `story start\|review\|rework\|done\|block\|unblock ST-n [--code B1..B7 --summary TEXT]` | Story transitions with their rules (dependencies, launch, review cycles, blockers). `done` is for autonomous mode. |
 | `register add --type ASM\|OQ --statement TEXT [--raised WHERE] [--blocking yes\|no] [--impacts IDS…]` | Adds a row, prints its id. |
 | `register set ID [--status S] [--resolution TEXT] [--blocking yes\|no]` | Updates a row. |
+| `dashboard [--serve [--port N] [--open]] [--json]` | Writes `reports/dashboard.html` (offline page: status, gates, releases, story board, traceability graph down to tests, matrix, reviews, register, CRs, history, Mermaid). `--serve`: live view on `http://127.0.0.1:<port>` (default 8765, `dashboard.port`) that reloads on changes; runs until Ctrl-C. `--json`: the data. Every other command refreshes the page when `dashboard.auto` is true (default). |
 | `git <event> <id> [--extra TEXT]` | Applies the git policy. Events: `epic-start`, `story-start` (branches); `phase-artifact`, `story-before-review`, `story-after-review`, `story-done`, `epic-done` (commits). Never merges or pushes. |
 
 ## Check codes

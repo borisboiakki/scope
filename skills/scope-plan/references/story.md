@@ -37,7 +37,7 @@ As a <user>, I want <capability>, so that <benefit>.
 - **Base commit:** <git rev-parse HEAD at story start>
 - **Branch / commits:** <branch, hashes>
 - **Files changed:** <paths>
-- **Tests:** <test names → AC>
+- **Tests:** <test_name → AC-1, AC-2; other_test → AC-3>
 - **Notes:** <decisions taken inside the story, new ASM/OQ IDs>
 
 ## Review record

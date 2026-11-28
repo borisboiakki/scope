@@ -61,9 +61,27 @@ Then, in Claude Code or opencode, in the project:
 
 In Claude Code you can also call a skill directly (`/scope-plan`), in opencode with `@scope-plan`.
 
+## Dashboard
+
+Every `scope.py` command refreshes `docs/scope/reports/dashboard.html`, an offline page generated from the
+artifacts (no tokens spent): status and next step, gates, release progress, story board, an interactive
+traceability graph from business goals to requirements, criteria, stories and tests (with ADRs, change
+requests and open questions), a criterion × story matrix, review cycles and findings, register, change
+requests, history and Mermaid diagrams. For a live view that reloads by itself:
+
+```bash
+python3 .scope/scope.py dashboard --serve --open
+```
+
+![Dashboard overview](docs/images/dashboard-overview.png)
+![Traceability graph: FR-1 selected](docs/images/dashboard-graph.png)
+
+`scope.py trace` also writes Mermaid diagrams per release into `docs/scope/reports/trace.md`
+(see [the example](examples/todo-cli/docs/scope/reports/trace.md)).
+
 ## Status
 
-Version 0.1.1. Verified with Claude Code 2.1.332 and with a full pilot on opencode 1.18.29 (Linux,
+Version 0.2.0. Verified with Claude Code 2.1.332 and with a full pilot on opencode 1.18.29 (Linux,
 Python 3.9), with token use roughly 70 % lower than comparable BMAD runs. Not yet tried: opencode 2.x,
 macOS, and opencode on Windows (see `docs/compatibility.md`). Tests run on Linux and Windows in CI.
 

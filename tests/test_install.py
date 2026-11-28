@@ -37,7 +37,8 @@ def test_install_layout(tmp_path, capsys):
     assert oc["mode"] == "subagent" and oc["permission"]["edit"] == "deny" and oc["permission"]["task"] == "deny"
     assert "name" not in oc
     assert "VERDICT:" in (proj / ".opencode/agents/scope-reviewer.md").read_text()
-    for rel in ("scope.py", "scope_lib/flow.py", "templates/config.yaml", "requirements.txt", "VERSION",
+    for rel in ("scope.py", "scope_lib/flow.py", "scope_lib/dashboard.py", "assets/dashboard.html",
+                "templates/config.yaml", "requirements.txt", "VERSION",
                 ".gitignore"):
         assert (proj / ".scope" / rel).exists(), rel
     assert "Next:" in capsys.readouterr().out
