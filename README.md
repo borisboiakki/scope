@@ -81,7 +81,7 @@ python3 .scope/scope.py dashboard --serve --open
 
 ## Status
 
-Version 0.2.0. Verified with Claude Code 2.1.332 and with a full pilot on opencode 1.18.29 (Linux,
+Version 0.2.1. Verified with Claude Code 2.1.332 and with a full pilot on opencode 1.18.29 (Linux,
 Python 3.9), with token use roughly 70 % lower than comparable BMAD runs. Not yet tried: opencode 2.x,
 macOS, and opencode on Windows (see `docs/compatibility.md`). Tests run on Linux and Windows in CI.
 

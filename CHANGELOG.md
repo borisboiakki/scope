@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-11-28
+
+- Fix: in a project set up before 0.2.0, the automatic dashboard refresh wrote
+  `docs/scope/reports/dashboard.html` without adding it to `.gitignore`, so a git policy where the agent
+  commits could commit it. The first refresh now adds the entry (once, with a one-line note).
+
 ## 0.2.0 — 2026-11-28
 
 - Dashboard: `scope.py dashboard` writes `docs/scope/reports/dashboard.html`, an offline page generated

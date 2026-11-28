@@ -99,3 +99,14 @@ def test_snapshot_on_example_project():
     root = scope.Path(scope.__file__).resolve().parent.parent / "examples" / "todo-cli"
     d = dashboard.snapshot(Project(root))
     assert len([n for n in d["nodes"] if n["type"] == "ST"]) == 5 and "R1" in d["mermaid"]
+
+
+def test_auto_refresh_gitignores_page_in_existing_project(planned):
+    """A project initialised before 0.2.0 has no .gitignore entry: the first refresh must add it (0.2.1)."""
+    gi = planned.root / ".gitignore"
+    gi.write_text("node_modules/\n")
+    out = planned("status")
+    assert "added docs/scope/reports/dashboard.html to .gitignore" in out
+    assert gi.read_text().split("\n")[:2] == ["node_modules/", "docs/scope/reports/dashboard.html"]
+    assert planned.path("reports/dashboard.html").exists()
+    assert "to .gitignore" not in planned("status")  # only once

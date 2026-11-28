@@ -248,6 +248,8 @@ def _refresh_dashboard(args):
             return
         p = Project(root)
         if p.config.get("dashboard", {}).get("auto", True) is not False:
+            if dashboard.ensure_gitignored(p.root):  # projects set up before 0.2.0 lack the entry
+                print("(added docs/scope/reports/dashboard.html to .gitignore)")
             dashboard.write_dashboard(p)
     except Exception:  # noqa: BLE001
         pass
