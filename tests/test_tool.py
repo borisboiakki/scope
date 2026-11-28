@@ -8,7 +8,8 @@ def test_init_creates_project(run):
         assert run.path(rel).exists()
     agents = (run.root / "AGENTS.md").read_text()
     assert "<!-- scope:begin -->" in agents
-    assert f"python3 {(scope.Path(scope.__file__).resolve()).as_posix()}" in agents  # tool outside the project
+    launcher = "python" if __import__("os").name == "nt" else "python3"  # init writes the platform's launcher
+    assert f"{launcher} {(scope.Path(scope.__file__).resolve()).as_posix()}" in agents  # tool outside the project
     assert (run.root / "CLAUDE.md").read_text().strip() == "@AGENTS.md"
     run("init", "--name", "Todo")  # idempotent
     assert agents == (run.root / "AGENTS.md").read_text()

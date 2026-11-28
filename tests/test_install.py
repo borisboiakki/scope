@@ -117,7 +117,8 @@ def test_global_install(tmp_path, monkeypatch, capsys):
     run = lambda *a: subprocess.run([sys.executable, tool, *a], cwd=proj, capture_output=True,  # noqa: E731
                                     text=True, env=env)
     assert run("init", "--name", "P").returncode == 0
-    assert f"python3 {tool} <command>" in (proj / "AGENTS.md").read_text()
+    launcher = "python" if __import__("os").name == "nt" else "python3"  # init writes the platform's launcher
+    assert f"{launcher} {tool} <command>" in (proj / "AGENTS.md").read_text()
     doctor = run("doctor").stdout
     assert f"skills installed: scope, scope-arch, scope-build, scope-change, scope-plan, scope-spec " \
            f"({h / '.claude' / 'skills'})" in doctor
