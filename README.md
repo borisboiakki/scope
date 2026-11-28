@@ -63,7 +63,7 @@ In Claude Code you can also call a skill directly (`/scope-plan`), in opencode w
 
 ## Status
 
-Version 0.1.0. Verified with Claude Code 2.1.332 and with a full pilot on opencode 1.18.29 (Linux,
+Version 0.1.1. Verified with Claude Code 2.1.332 and with a full pilot on opencode 1.18.29 (Linux,
 Python 3.9), with token use roughly 70 % lower than comparable BMAD runs. Not yet tried: opencode 2.x,
 macOS, and opencode on Windows (see `docs/compatibility.md`). Tests run on Linux and Windows in CI.
 
