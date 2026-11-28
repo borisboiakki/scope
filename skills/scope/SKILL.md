@@ -5,7 +5,7 @@ description: Entry point of the SCOPE spec-driven workflow. Sets up SCOPE in a p
 
 # SCOPE — entry point
 
-`scope.py` below means `python3 .scope/scope.py` (on Windows `python .scope/scope.py`), run from the
+`scope.py` below means `python3 .scope/scope.py` (on Windows `py` or `python` instead of `python3`), run from the
 project root. The method is in `METHOD.md` of the SCOPE distribution; this skill applies it.
 
 ## Rules for every SCOPE step

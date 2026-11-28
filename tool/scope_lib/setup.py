@@ -81,7 +81,8 @@ def setup(system: bool = False) -> str:
         import venv  # noqa: PLC0415
         venv.EnvBuilder(with_pip=True).create(TOOL_DIR / ".venv")
         out.append(f"created {TOOL_DIR / '.venv'}")
-    res = subprocess.run([str(py), "-m", "pip", "install", "-q", "-r", str(req)], capture_output=True, text=True)
+    res = subprocess.run([str(py), "-m", "pip", "install", "-q", "-r", str(req)], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
     if res.returncode != 0:
         raise ScopeError("pip install failed (network or proxy?):\n" + (res.stderr or res.stdout)[-1500:])
     out.append("installed requirements")
@@ -109,7 +110,8 @@ def doctor(root: Path) -> str:
     git = shutil.which("git")
     item(bool(git), "git installed", "install git (needed by opencode skill discovery and the git policy)")
     if git:
-        res = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root, capture_output=True, text=True)
+        res = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
         item(res.stdout.strip() == "true", "project is a git repository", "run: git init")
     man, home = install_manifest(), Path.home()
     skill_dirs = [Path(man["skills_dir"])] if man.get("skills_dir") else []

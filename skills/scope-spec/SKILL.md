@@ -5,7 +5,7 @@ description: Writes the product brief and then the specification of a SCOPE proj
 
 # SCOPE — brief and specification
 
-`scope.py` means `python3 .scope/scope.py` (Windows: `python`). Work from the project root.
+`scope.py` means `python3 .scope/scope.py` (Windows: `py` or `python` instead of `python3`). Work from the project root.
 Templates: `references/brief.md` and `references/spec.md` (read the one you need, when you need it).
 
 ## Rules

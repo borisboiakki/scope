@@ -82,8 +82,11 @@ With **opencode 1.18.29** on Linux, Python 3.9 (pilot by the owner, 2026-11-27, 
   subagent launched from `scope-build`, change request; the traps (approval out of order, hand edit of an
   approved spec) were refused or reported; the global install worked.
 
+With **Claude Code on Windows** (owner's machine, 2026-11-28): set-up worked with Python 3.14; it found
+the exit-code bug fixed in 0.1.1 (D-038). Tests run on Windows in CI since 0.1.1.
+
 ## Still to verify
 
 - opencode 2.x: everything (the agent file is in the 1.x format, which 2.x documents as still read).
 - The interactive skills (init questions, approvals) in a real session of both tools.
-- macOS and Windows (paths, `python` vs `python3`, `.scope/.venv/Scripts`).
+- macOS; opencode on Windows.

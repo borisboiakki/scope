@@ -5,7 +5,7 @@ description: Manages change requests (CRs) in a SCOPE project. Writes the CR as 
 
 # SCOPE — change requests
 
-`scope.py` means `python3 .scope/scope.py` (Windows: `python`). Work from the project root.
+`scope.py` means `python3 .scope/scope.py` (Windows: `py` or `python` instead of `python3`). Work from the project root.
 Template: `references/cr.md`.
 
 ## Rules

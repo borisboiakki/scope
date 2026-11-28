@@ -15,7 +15,8 @@ BRANCH_EVENTS = {"epic-start", "story-start"}
 
 
 def _git(root, *args, check=True) -> str:
-    res = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    res = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
     if check and res.returncode != 0:
         raise ScopeError(f"git {' '.join(args)} failed: {res.stderr.strip() or res.stdout.strip()}")
     return res.stdout.strip()

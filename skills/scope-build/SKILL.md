@@ -5,7 +5,7 @@ description: Implements the stories of a launched SCOPE epic with tests, then ha
 
 # SCOPE — build and review
 
-`scope.py` means `python3 .scope/scope.py` (Windows: `python`). Work from the project root.
+`scope.py` means `python3 .scope/scope.py` (Windows: `py` or `python` instead of `python3`). Work from the project root.
 
 ## Rules
 

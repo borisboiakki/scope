@@ -5,7 +5,7 @@ description: Plans the releases of a SCOPE project (MVP first, then increments),
 
 # SCOPE — release planning, epics and stories
 
-`scope.py` means `python3 .scope/scope.py` (Windows: `python`). Work from the project root.
+`scope.py` means `python3 .scope/scope.py` (Windows: `py` or `python` instead of `python3`). Work from the project root.
 Templates: `references/roadmap.md`, `references/epics.md`, `references/story.md`.
 
 ## Rules
