@@ -380,3 +380,49 @@ def test_checkbox_state_ignored_by_hash():
     from scope_lib.util import content_hash
     assert content_hash("a\n- [ ] task\n") == content_hash("a\n- [x] task\n")
     assert content_hash("a\n- [ ] task\n") != content_hash("a\n- [ ] other\n")
+
+
+def test_run_with_passes_exit_code(sample):
+    import sys
+    root = str(sample.root)
+    assert scope.run_with(sys.executable, ["--root", root, "check", "--for", "spec"]) == 1
+    assert scope.run_with(sys.executable, ["--root", root, "check"]) == 0
+
+
+def test_venv_switch_keeps_failure_exit_code(sample, tmp_path):
+    """Python without PyYAML -> tool runs itself with .venv's Python; a refused gate must still exit 1.
+
+    Guards the Windows bug where os.execv made the caller exit 0 at once (D-038).
+    """
+    import os
+    import shutil
+    import sys
+
+    import yaml
+    tool = tmp_path / "tool"
+    shutil.copytree(scope.Path(scope.__file__).resolve().parent, tool,
+                    ignore=shutil.ignore_patterns("__pycache__", ".venv"))
+    # a real venv made from the base interpreter (a venv made inside a venv breaks on 3.9), given PyYAML by a .pth
+    base = scope.Path(getattr(sys, "_base_executable", sys.executable)).resolve()
+    subprocess.run([str(base), "-m", "venv", "--without-pip", str(tool / ".venv")], check=True)
+    vpy = tool / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    site = subprocess.run([str(vpy), "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
+                          capture_output=True, text=True, check=True).stdout.strip()
+    scope.Path(site, "scope_test.pth").write_text(str(scope.Path(yaml.__file__).resolve().parent.parent) + "\n")
+    cmd = [sys.executable, "-S", str(tool / "scope.py"), "--root", str(sample.root)]  # -S: no PyYAML here
+    failed = subprocess.run(cmd + ["check", "--for", "spec"], capture_output=True, text=True)
+    assert failed.returncode == 1, failed.stdout + failed.stderr
+    assert "gate before spec: NOT passed" in failed.stdout
+    ok = subprocess.run(cmd + ["check"], capture_output=True, text=True)
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+
+
+def test_accented_output_on_legacy_encoding(sample):
+    import os
+    import sys
+    sample("register", "add", "--type", "OQ", "--statement", "Photos de la comédienne : droits ?")
+    env = {**os.environ, "PYTHONIOENCODING": "ascii"}
+    res = subprocess.run([sys.executable, str(scope.Path(scope.__file__).resolve()), "--root", str(sample.root),
+                          "register"], capture_output=True, env=env)
+    assert res.returncode == 0
+    assert "comédienne" in res.stdout.decode("utf-8")

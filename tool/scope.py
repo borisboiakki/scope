@@ -6,7 +6,7 @@ Usage: python3 .scope/scope.py <command> [options]    (python3 .scope/scope.py -
 from __future__ import annotations
 
 import argparse
-import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -163,25 +163,48 @@ def run(args) -> str:
     raise ScopeError(f"unknown command {c}")
 
 
-def _reexec_in_venv(cmd: str):
-    """Run again with .scope/.venv's Python when PyYAML is missing here."""
+def _venv_to_use(cmd: str):
+    """The .scope/.venv Python to run instead of this one when PyYAML is missing here, else None."""
     if cmd in NEEDS_NO_YAML:
-        return
+        return None
     try:
         import yaml  # noqa: F401,PLC0415
-        return
+        return None
     except ImportError:
         pass
-    from scope_lib.setup import venv_python  # noqa: PLC0415
+    from scope_lib.setup import TOOL_DIR, venv_python  # noqa: PLC0415
     py = venv_python()
-    if py.exists() and Path(sys.executable).resolve() != py.resolve():
-        os.execv(str(py), [str(py), str(Path(__file__).resolve()), *sys.argv[1:]])
+    already_in_venv = Path(sys.prefix).resolve() == (TOOL_DIR / ".venv").resolve()
+    if py.exists() and not already_in_venv:
+        return py
+    return None
+
+
+def run_with(python, argv) -> int:
+    """Run this script with another Python and return its exit code.
+
+    Not os.execv: on Windows it starts a new process and the caller exits with 0 at once, so a refused
+    gate or failed check would look like a success.
+    """
+    return subprocess.run([str(python), str(Path(__file__).resolve()), *argv]).returncode
+
+
+def _utf8_output():
+    """Accented text must not fail on consoles or pipes with a legacy encoding (Windows)."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
 
 
 def main(argv=None) -> int:
+    _utf8_output()
     args = build_parser().parse_args(argv)
     if argv is None:
-        _reexec_in_venv(args.cmd)
+        py = _venv_to_use(args.cmd)
+        if py:
+            return run_with(py, sys.argv[1:])
     try:
         out = run(args)
     except ScopeError as exc:

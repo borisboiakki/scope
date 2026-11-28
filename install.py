@@ -232,7 +232,7 @@ def main(argv=None) -> int:
         lines.append("WARNING: the project is not a git repository; opencode finds project skills only inside one")
     if args.setup:
         res = subprocess.run([sys.executable, str(lay.dirs["tool"] / "scope.py"), "setup"],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         lines.append((res.stdout + res.stderr).strip())
         if res.returncode:
             print("\n".join(lines))

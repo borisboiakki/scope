@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-11-28
+
+- Fix (Windows): when `scope.py` switched to `.scope/.venv`, a failed check or refused gate returned exit
+  code 0 (`os.execv` does not replace the process on Windows). The tool now runs the venv's Python as a
+  child process and returns its exit code.
+- Fix (Windows): accented text printed without `PYTHONUTF8=1`; git and pip output decoded as UTF-8.
+- `.gitattributes` keeps LF line endings; CI runs on Windows too; skills mention the `py` launcher.
+
 ## 0.1.0 — 2026-11-27
 
 First release: method, templates, tool, six skills, reviewer agent, installer.

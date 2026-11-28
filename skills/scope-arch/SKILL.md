@@ -5,7 +5,7 @@ description: Writes the architecture of a SCOPE project from its approved specif
 
 # SCOPE — architecture
 
-`scope.py` means `python3 .scope/scope.py` (Windows: `python`). Work from the project root.
+`scope.py` means `python3 .scope/scope.py` (Windows: `py` or `python` instead of `python3`). Work from the project root.
 Templates: `references/architecture.md` and `references/adr.md`.
 
 ## Rules
