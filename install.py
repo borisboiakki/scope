@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
-TOOL_FILES = ("scope.py", "scope_lib", "templates", "requirements.txt")
+TOOL_FILES = ("scope.py", "scope_lib", "templates", "assets", "requirements.txt")
 CLAUDE_TOOLS = "Read, Grep, Glob, Bash"
 DEFAULT_TOOL_REF = ".scope/scope.py"
 

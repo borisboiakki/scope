@@ -87,6 +87,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=["show", "preset", "set"])
     s.add_argument("key", nargs="?")
     s.add_argument("values", nargs="*")
+    s = sub.add_parser("dashboard", help="write reports/dashboard.html (or --serve a live view)")
+    s.add_argument("--serve", action="store_true", help="live view on http://127.0.0.1:<port>, reloads on changes")
+    s.add_argument("--port", type=int, default=None)
+    s.add_argument("--open", action="store_true", help="open the browser (with --serve)")
+    s.add_argument("--json", action="store_true", help="print the data instead of writing the page")
     s = sub.add_parser("git", help="apply the git policy at an event")
     s.add_argument("event")
     s.add_argument("id")
@@ -160,6 +165,18 @@ def run(args) -> str:
         return st.config(p, args.action, args.key, args.values)
     if c == "git":
         return gitops.event(p, args.event, args.id, args.extra)
+    if c == "dashboard":
+        from scope_lib import dashboard  # noqa: PLC0415
+        if args.json:
+            import json  # noqa: PLC0415
+            return json.dumps(dashboard.snapshot(p), indent=1, ensure_ascii=False)
+        note = "\n(added docs/scope/reports/dashboard.html to .gitignore)" if dashboard.ensure_gitignored(p.root) else ""
+        if args.serve:
+            port = args.port if args.port is not None else int(p.config.get("dashboard", {}).get("port", 8765))
+            dashboard.serve(p.root, port, args.open)
+            return ""
+        path = dashboard.write_dashboard(p)
+        return f"wrote {path.relative_to(p.root).as_posix()} (open it in a browser){note}"
     raise ScopeError(f"unknown command {c}")
 
 
@@ -212,7 +229,28 @@ def main(argv=None) -> int:
         return 1
     if out:
         print(out)
+    _refresh_dashboard(args)
     return 0
+
+
+def _refresh_dashboard(args):
+    """Keep reports/dashboard.html current after every command (config dashboard.auto, default on).
+
+    Never fails the command: the page is a view, the artifacts stay the source of truth.
+    """
+    if args.cmd in ("setup", "doctor", "dashboard"):
+        return
+    try:
+        from scope_lib import dashboard  # noqa: PLC0415
+        from scope_lib.model import Project  # noqa: PLC0415
+        root = Path(args.root).resolve() if args.root else find_root(Path.cwd())
+        if not (root / "docs" / "scope" / "state.yaml").exists():
+            return
+        p = Project(root)
+        if p.config.get("dashboard", {}).get("auto", True) is not False:
+            dashboard.write_dashboard(p)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 if __name__ == "__main__":

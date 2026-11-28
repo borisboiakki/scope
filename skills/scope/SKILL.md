@@ -25,6 +25,7 @@ project root. The method is in `METHOD.md` of the SCOPE distribution; this skill
 | status, what's next, resume work | Status |
 | approve something, launch an epic, close a release | Approve |
 | change git policy, build mode, test command | Configure |
+| dashboard, overview, traceability graph, progress | Dashboard |
 | skip the architecture phase | Waive |
 
 ## Init
@@ -80,6 +81,15 @@ project root. The method is in `METHOD.md` of the SCOPE distribution; this skill
   `git.commit_by`, `git.commit_at`, `git.branching`, `git.branch_pattern`, `git.merge`, `git.push`,
   `project.test_command`, `project.lint_command`, `language`).
 - Confirm the change with the human before running it; report the new value.
+
+## Dashboard
+
+- `scope.py dashboard` writes `docs/scope/reports/dashboard.html` (every `scope.py` command also refreshes
+  it). Give the human the path to open in a browser. **Never read the HTML yourself**: it is for humans;
+  for facts use `scope.py status`, `remaining`, `impact`.
+- Live view: ask the human to run `python3 .scope/scope.py dashboard --serve --open` in their own
+  terminal (it keeps running, so do not start it yourself).
+- Mermaid diagrams: `scope.py trace` writes them into `docs/scope/reports/trace.md`.
 
 ## Waive
 

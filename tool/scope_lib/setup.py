@@ -37,6 +37,8 @@ ALLOWED = {
     "git.branch_pattern": None,
     "git.merge": {"never", "ask", "on-epic-done"},
     "git.push": {"never", "ask", "on-epic-done"},
+    "dashboard.auto": {"true", "false"},
+    "dashboard.port": None,
 }
 
 
@@ -159,6 +161,7 @@ def init(root: Path, name: str, preset: str, mode: str, language: str, test_cmd:
             "python": "python" if os.name == "nt" else "python3",
             "build": {"mode": mode, "supervised_max_cycles": 2, "autonomous_cycles": 2},
             "git": {"preset": preset, **PRESETS[preset], "branch_pattern": "scope/{id}-{slug}"},
+            "dashboard": {"auto": True, "port": 8765},
         }
         write(d / "config.yaml", "# SCOPE configuration. Change it with `scope.py config` (METHOD.md section 10).\n"
               + yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
@@ -174,6 +177,9 @@ def init(root: Path, name: str, preset: str, mode: str, language: str, test_cmd:
         shutil.copyfile(TEMPLATES / "register.md", d / "register.md")
         out.append("created docs/scope/register.md")
     out.append(_install_agents_md(root, "python" if os.name == "nt" else "python3", tool_ref(root)))
+    from .dashboard import ensure_gitignored  # noqa: PLC0415
+    if ensure_gitignored(root):
+        out.append("added docs/scope/reports/dashboard.html to .gitignore")
     claude = root / "CLAUDE.md"
     if not claude.exists():
         write(claude, "@AGENTS.md\n")
@@ -217,8 +223,12 @@ def config(project, action: str, key: str | None, values: list[str]) -> str:
             raise ScopeError(f"{key} accepts: {', '.join(sorted(allowed))}")
         if key == "git.commit_at":
             value = values
-        elif key == "git.enabled":
+        elif key in ("git.enabled", "dashboard.auto"):
             value = values[0] == "true"
+        elif key == "dashboard.port":
+            if not values[0].isdigit():
+                raise ScopeError("dashboard.port must be a number")
+            value = int(values[0])
         elif key == "build.supervised_max_cycles":
             value = int(values[0])
         else:

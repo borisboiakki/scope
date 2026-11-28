@@ -95,6 +95,13 @@ def trace(p: Project) -> str:
             lines.append(f"| {r} {title} | {', '.join(q['sources']) or '—'} | {', '.join(q['acs']) or '—'} | "
                          f"{sts_txt} | {'yes' if p.req_done(r) else 'no'} |")
         lines.append("")
+    from .dashboard import mermaid  # noqa: PLC0415
+    diagrams = mermaid(p)
+    if diagrams:
+        lines += ["## Diagrams", "", "Business goal → requirement → story → epic. Green done, yellow in progress, "
+                  "red requirement without story, grey not started.", ""]
+        for rel, chart in diagrams.items():
+            lines += [f"### {rel}", "", "```mermaid", chart, "```", ""]
     write(p.dir / "reports" / "trace.md", "\n".join(lines))
     return "wrote docs/scope/reports/trace.md"
 

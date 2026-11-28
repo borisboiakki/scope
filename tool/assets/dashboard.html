@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCOPE dashboard</title>
+<style>
+:root { --bg:#f7f8fa; --panel:#ffffff; --text:#1d2330; --muted:#5d6675; --line:#d9dee6; --accent:#3559c7;
+  --ok:#2e7d4f; --ok-bg:#dcf3e4; --warn:#9a6b00; --warn-bg:#fff1c7; --bad:#b3261e; --bad-bg:#ffdcd8;
+  --info:#2f5aa8; --info-bg:#e1eafb; --none:#6b7685; --none-bg:#eceff3; --dim:0.18; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --panel:#1b2029; --text:#e5e9f0; --muted:#9aa4b2;
+  --line:#2f3642; --accent:#8ea8ff; --ok:#7fd39b; --ok-bg:#183626; --warn:#f0c95a; --warn-bg:#3a3014;
+  --bad:#ff8f86; --bad-bg:#45201d; --info:#9db8ff; --info-bg:#1d2a45; --none:#a3acb9; --none-bg:#262c36; } }
+* { box-sizing:border-box; }
+body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+header { padding:16px 20px 0; }
+h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+.sub { color:var(--muted); font-size:13px; }
+nav { display:flex; gap:4px; flex-wrap:wrap; padding:12px 20px 0; border-bottom:1px solid var(--line); }
+nav button { border:0; background:none; color:var(--muted); padding:8px 12px; cursor:pointer; font:inherit; border-bottom:2px solid transparent; }
+nav button.on { color:var(--text); border-bottom-color:var(--accent); font-weight:600; }
+main { padding:16px 20px 40px; }
+.tab { display:none; } .tab.on { display:block; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
+.kpi { font-size:26px; font-weight:650; } .kpi small { font-size:13px; color:var(--muted); font-weight:400; }
+table { border-collapse:collapse; width:100%; } th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:600; font-size:12px; }
+.chip { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; white-space:nowrap; background:var(--none-bg); color:var(--none); }
+.ok { background:var(--ok-bg); color:var(--ok); } .warn { background:var(--warn-bg); color:var(--warn); }
+.bad { background:var(--bad-bg); color:var(--bad); } .info { background:var(--info-bg); color:var(--info); }
+.bar { height:8px; background:var(--none-bg); border-radius:4px; overflow:hidden; margin:4px 0 8px; }
+.bar > div { height:100%; background:var(--ok); }
+.board { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.col { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; min-height:80px; }
+.col h3 { font-size:12px; color:var(--muted); margin:2px 2px 8px; text-transform:uppercase; letter-spacing:.04em; }
+.item { border:1px solid var(--line); border-radius:6px; padding:6px 8px; margin-bottom:6px; background:var(--bg); }
+.item b { font-size:12px; } .item div { font-size:12px; color:var(--muted); }
+.toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+select,input { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); }
+label { color:var(--muted); font-size:13px; }
+#graphwrap { overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; max-height:72vh; }
+svg text { font-size:11px; fill:var(--text); pointer-events:none; }
+svg .node rect { stroke-width:1.2; cursor:pointer; }
+svg .edge { fill:none; stroke:var(--line); stroke-width:1.2; }
+svg .edge.hl { stroke:var(--accent); stroke-width:2; }
+svg .dim { opacity:var(--dim); }
+svg .colhead { font-size:12px; font-weight:600; fill:var(--muted); }
+#detail { margin-top:12px; }
+pre { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:12px; }
+.note { color:var(--muted); font-size:13px; margin:6px 0 12px; }
+.live { margin-left:8px; } .gap-error { color:var(--bad); } .gap-warn { color:var(--warn); }
+.matrix td.c { text-align:center; } .matrix td.y { background:var(--ok-bg); color:var(--ok); font-weight:600; }
+.matrix td.n { background:var(--bad-bg); }
+button.copy { font:inherit; font-size:12px; padding:2px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">SCOPE dashboard</h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+<nav id="nav"></nav>
+<main>
+  <section class="tab" id="t-overview"></section>
+  <section class="tab" id="t-board"></section>
+  <section class="tab" id="t-graph"></section>
+  <section class="tab" id="t-matrix"></section>
+  <section class="tab" id="t-quality"></section>
+  <section class="tab" id="t-register"></section>
+  <section class="tab" id="t-history"></section>
+  <section class="tab" id="t-mermaid"></section>
+</main>
+<script>
+"use strict";
+var D = /*SCOPE_DATA*/null;
+var LIVE = /*SCOPE_LIVE*/false;
+var TABS = [["overview","Overview"],["board","Story board"],["graph","Traceability graph"],["matrix","Matrix"],
+  ["quality","Reviews & tests"],["register","Register & CRs"],["history","History"],["mermaid","Mermaid"]];
+var GOOD = ["done","covered","approved","applied","validated","answered","closed","listed","waived","released","PASS"];
+var MID = ["in-progress","in-review","ready","planned","proposed","active","launched","CHANGES","open"];
+var BAD = ["no-story","uncovered","blocked","needs-rework","invalidated","rejected","BLOCKED","missing","error"];
+
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function tone(status) { var s = String(status || "");
+  if (s.indexOf("blocking") >= 0) return "bad";
+  var w = s.split(" ")[0];
+  if (BAD.indexOf(w) >= 0) return "bad"; if (GOOD.indexOf(w) >= 0) return "ok";
+  if (w === "in-progress" || w === "in-review" || w === "CHANGES" || w === "open" || w === "proposed") return "warn";
+  if (MID.indexOf(w) >= 0) return "info"; return ""; }
+function chip(status, text) { return "<span class='chip " + tone(status) + "'>" + esc(text || status || "-") + "</span>"; }
+function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+function bar(a, b) { return "<div class='bar'><div style='width:" + pct(a, b) + "%'></div></div>"; }
+function byId(list) { var m = {}; list.forEach(function (x) { m[x.id] = x; }); return m; }
+function releaseOptions(withAll) { return (withAll ? "<option value=''>All releases</option>" : "") +
+  D.releases.map(function (r) { return "<option value='" + esc(r.id) + "'>" + esc(r.id + " " + r.title) + "</option>"; }).join(""); }
+
+function nav() {
+  var n = document.getElementById("nav");
+  n.innerHTML = TABS.map(function (t) { return "<button data-t='" + t[0] + "'>" + t[1] + "</button>"; }).join("");
+  n.onclick = function (e) { var t = e.target.getAttribute("data-t"); if (t) show(t); };
+  var start = (location.hash || "#overview").slice(1);
+  show(TABS.some(function (t) { return t[0] === start; }) ? start : "overview");
+}
+function show(t) {
+  TABS.forEach(function (x) {
+    document.getElementById("t-" + x[0]).classList.toggle("on", x[0] === t);
+    document.querySelector("nav button[data-t='" + x[0] + "']").classList.toggle("on", x[0] === t);
+  });
+  history.replaceState(null, "", "#" + t);
+  if (t === "graph") drawGraph();
+}
+
+function overview() {
+  var c = D.current || {}, cur = Object.keys(c).filter(function (k) { return c[k]; })
+    .map(function (k) { return k.replace("_", " ") + ": " + c[k]; }).join(" · ");
+  var errors = D.gaps.filter(function (g) { return g.level === "error"; }).length;
+  var warns = D.gaps.length - errors;
+  var html = "<div class='grid'>";
+  html += "<div class='card'><h2>Now</h2><div>Phase <b>" + esc(D.phase) + "</b></div><div class='note'>" + esc(cur || "no current item") +
+    "</div><div><b>Next:</b> " + esc(D.next) + "</div></div>";
+  html += "<div class='card'><h2>Health</h2><div class='kpi'>" + errors + " <small>errors</small> &nbsp; " + warns +
+    " <small>warnings</small></div><div class='kpi'>" + D.blockers.length + " <small>open blockers</small> &nbsp; " +
+    D.register.filter(function (r) { return r.status === "open"; }).length + " <small>open register items</small></div></div>";
+  D.releases.forEach(function (r) {
+    html += "<div class='card'><h2>" + esc(r.id + " " + r.title) + " " + chip(r.status) + "</h2>" +
+      "<div>Requirements " + r.reqs_done + "/" + r.reqs_total + "</div>" + bar(r.reqs_done, r.reqs_total) +
+      "<div>Stories " + r.stories_done + "/" + r.stories_total + "</div>" + bar(r.stories_done, r.stories_total) +
+      "<div class='note'>Epics: " + esc(r.epics.join(", ") || "-") + " · plan " + (r.plan_approved ? "approved" : "not approved") +
+      (r.out_of_scope.length ? "<br>Out of scope: " + esc(r.out_of_scope.join(", ")) : "") +
+      r.carry.map(function (x) { return "<br>Carry-over " + esc(x.from + " → " + x.to + ": " + x.items.join(", ")); }).join("") + "</div></div>";
+  });
+  html += "</div>";
+  if (D.blockers.length) html += "<div class='card' style='margin-top:14px'><h2>Blockers</h2>" + D.blockers.map(function (b) {
+    return "<div>" + chip("blocked", b.story + " " + b.code) + " " + esc(b.summary) + "</div>"; }).join("") + "</div>";
+  html += "<div class='card' style='margin-top:14px'><h2>Gates</h2><table><tr><th>Gate</th><th>Target</th><th>Status</th><th>Version</th><th>Date</th><th>By</th></tr>" +
+    D.gates.map(function (g) { return "<tr><td>" + g.gate + "</td><td>" + esc(g.target) + "</td><td>" + chip(g.status) + "</td><td>" +
+      esc(g.version || "") + "</td><td>" + esc((g.date || "").slice(0, 10)) + "</td><td>" + esc(g.by || "") + "</td></tr>"; }).join("") + "</table></div>";
+  html += "<div class='card' style='margin-top:14px'><h2>Coverage gaps and check results</h2>" + (D.gaps.length ? "<table>" +
+    D.gaps.map(function (g) { return "<tr><td class='gap-" + g.level + "'>" + g.level + "</td><td>" + esc(g.text) + "</td></tr>"; }).join("") +
+    "</table>" : "<div class='note'>None: every criterion of the planned releases is implemented by a story and the check is clean.</div>") + "</div>";
+  document.getElementById("t-overview").innerHTML = html;
+}
+
+function board() {
+  var el = document.getElementById("t-board");
+  el.innerHTML = "<div class='toolbar'><label>Release <select id='b-rel'>" + releaseOptions(true) + "</select></label></div><div id='b-cols' class='board'></div>";
+  var sel = document.getElementById("b-rel");
+  var active = D.releases.filter(function (r) { return r.status === "active"; })[0];
+  if (active) sel.value = active.id;
+  function draw() {
+    var cols = ["draft","ready","in-progress","in-review","blocked","needs-rework","done"];
+    var sts = D.stories.filter(function (s) { return !sel.value || s.release === sel.value; });
+    document.getElementById("b-cols").innerHTML = cols.map(function (c) {
+      var items = sts.filter(function (s) { return s.status === c; });
+      return "<div class='col'><h3>" + c + " (" + items.length + ")</h3>" + items.map(function (s) {
+        var last = s.reviews.length ? s.reviews[s.reviews.length - 1] : null;
+        return "<div class='item'><b>" + esc(s.id) + "</b> " + esc(s.title) + "<div>" + esc(s.epic) + " · " + esc(s.size || "") +
+          (last ? " · review " + last.cycle + " " + last.verdict : "") + (s.quick_cr ? " · " + esc(s.quick_cr) : "") + "</div></div>";
+      }).join("") + "</div>";
+    }).join("");
+  }
+  sel.onchange = draw; draw();
+}
+
+var G = { built: false };
+function graphUI() {
+  var el = document.getElementById("t-graph");
+  el.innerHTML = "<div class='toolbar'><label>Release <select id='g-rel'>" + releaseOptions(true) + "<option value='later'>later</option></select></label>" +
+    "<label>Epic <select id='g-ep'><option value=''>All epics</option>" + D.epics.map(function (e) {
+      return "<option value='" + esc(e.id) + "'>" + esc(e.id + " " + e.title) + "</option>"; }).join("") + "</select></label>" +
+    "<label><input type='checkbox' id='g-ac' checked> criteria</label><label><input type='checkbox' id='g-test' checked> tests</label>" +
+    "<label><input type='checkbox' id='g-ctx' checked> ADRs, CRs, register</label>" +
+    "<input id='g-find' placeholder='Find an id, e.g. FR-3' size='22'></div>" +
+    "<div class='note'>Click a box to highlight everything it traces to, upstream and downstream. Red = gap.</div>" +
+    "<div id='graphwrap'></div><div id='detail' class='card'><div class='note'>Select an item.</div></div>";
+  ["g-rel","g-ep","g-ac","g-test","g-ctx"].forEach(function (id) { document.getElementById(id).onchange = function () { G.sel = null; drawGraph(); }; });
+  document.getElementById("g-find").onchange = function (e) { var v = e.target.value.trim().toUpperCase();
+    var n = D.nodes.filter(function (x) { return x.id.toUpperCase() === v; })[0]; if (n) { G.sel = n.id; drawGraph(); } };
+  G.built = true;
+}
+
+function drawGraph() {
+  if (!G.built) graphUI();
+  var rel = document.getElementById("g-rel").value, ep = document.getElementById("g-ep").value;
+  var showCol = { BR:true, REQ:true, ST:true, AC:document.getElementById("g-ac").checked,
+    TEST:document.getElementById("g-test").checked, CTX:document.getElementById("g-ctx").checked };
+  var order = ["BR","REQ","AC","ST","TEST","CTX"], heads = ["Business goals","Requirements","Criteria","Stories","Tests","ADRs · CRs · register"];
+  var nodes = D.nodes.filter(function (n) { return showCol[n.col]; });
+  var adj = {}; D.edges.forEach(function (e) { (adj[e[0]] = adj[e[0]] || []).push(e[1]); (adj[e[1]] = adj[e[1]] || []).push(e[0]); });
+  function inScope(n) { if (rel && n.release && n.release !== rel) return false; if (ep && n.col === "ST" && n.epic !== ep) return false;
+    if (ep && n.col === "TEST" && n.epic !== ep) return false; return true; }
+  var keep = {}; nodes.forEach(function (n) { if ((n.col === "REQ" || n.col === "AC" || n.col === "ST" || n.col === "TEST") && inScope(n)) keep[n.id] = true; });
+  if (ep) { var epSt = {}; nodes.forEach(function (n) { if (n.col === "ST" && keep[n.id]) epSt[n.id] = true; });
+    nodes.forEach(function (n) { if ((n.col === "REQ" || n.col === "AC") && keep[n.id] && !(adj[n.id] || []).some(function (x) {
+      return epSt[x] || (adj[x] || []).some(function (y) { return epSt[y]; }); })) delete keep[n.id]; }); }
+  nodes.forEach(function (n) { if ((n.col === "BR" || n.col === "CTX") && (adj[n.id] || []).some(function (x) { return keep[x]; })) keep[n.id] = true;
+    if (!rel && !ep && (n.col === "BR" || n.col === "CTX")) keep[n.id] = true; });
+  nodes = nodes.filter(function (n) { return keep[n.id]; });
+  var vis = byId(nodes), cols = {};
+  order.forEach(function (c) { cols[c] = []; });
+  nodes.forEach(function (n) { cols[n.col].push(n); });
+  var edges = D.edges.filter(function (e) { return vis[e[0]] && vis[e[1]]; });
+  var pos = {};
+  function natural(a, b) { return a.id.localeCompare(b.id, undefined, { numeric: true }); }
+  order.forEach(function (c) { cols[c].sort(natural); cols[c].forEach(function (n, i) { pos[n.id] = i; }); });
+  for (var pass = 0; pass < 4; pass++) {
+    var seq = pass % 2 ? order.slice().reverse() : order;
+    seq.forEach(function (c) {
+      cols[c].forEach(function (n) { var nb = (adj[n.id] || []).filter(function (x) { return vis[x] && vis[x].col !== c; });
+        n._bc = nb.length ? nb.reduce(function (s, x) { return s + pos[x]; }, 0) / nb.length : pos[n.id]; });
+      cols[c].sort(function (a, b) { return a._bc - b._bc || natural(a, b); });
+      cols[c].forEach(function (n, i) { pos[n.id] = i; });
+    });
+  }
+  var visCols = order.filter(function (c) { return showCol[c] && cols[c].length; });
+  var W = 190, BW = 160, RH = 26, BH = 20, TOP = 30;
+  var maxRows = Math.max.apply(null, visCols.map(function (c) { return cols[c].length; }).concat([1]));
+  var xy = {};
+  visCols.forEach(function (c, ci) { var off = (maxRows - cols[c].length) * RH / 2;
+    cols[c].forEach(function (n, i) { xy[n.id] = { x: 10 + ci * W, y: TOP + off + i * RH }; }); });
+  var colIdx = {}; visCols.forEach(function (c, i) { colIdx[c] = i; });
+  var up = {}, down = {};
+  edges.forEach(function (e) { var a = e[0], b = e[1];
+    if (colIdx[vis[a].col] > colIdx[vis[b].col]) { var t = a; a = b; b = t; }
+    (down[a] = down[a] || []).push(b); (up[b] = up[b] || []).push(a); });
+  var hl = null;
+  if (G.sel && vis[G.sel]) { hl = {}; hl[G.sel] = true;
+    [down, up].forEach(function (m) { var seen = {}, stack = [G.sel];
+      while (stack.length) { var x = stack.pop(); (m[x] || []).forEach(function (y) {
+        if (!seen[y]) { seen[y] = true; hl[y] = true; stack.push(y); } }); } }); }
+  var svg = "<svg width='" + (visCols.length * W + 20) + "' height='" + (TOP + maxRows * RH + 10) + "'>";
+  visCols.forEach(function (c, ci) { svg += "<text class='colhead' x='" + (10 + ci * W) + "' y='18'>" + heads[order.indexOf(c)] + " (" + cols[c].length + ")</text>"; });
+  edges.forEach(function (e) { var a = xy[e[0]], b = xy[e[1]]; if (a.x > b.x) { var t = a; a = b; b = t; }
+    var on = hl && hl[e[0]] && hl[e[1]], x1 = a.x + BW, y1 = a.y + BH / 2, x2 = b.x, y2 = b.y + BH / 2, mx = (x1 + x2) / 2;
+    svg += "<path class='edge" + (on ? " hl" : hl ? " dim" : "") + "' d='M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2 + "'/>"; });
+  var fill = { ok:"var(--ok-bg)", warn:"var(--warn-bg)", bad:"var(--bad-bg)", info:"var(--info-bg)", "":"var(--none-bg)" };
+  var stroke = { ok:"var(--ok)", warn:"var(--warn)", bad:"var(--bad)", info:"var(--info)", "":"var(--none)" };
+  nodes.forEach(function (n) { var p = xy[n.id], t = tone(n.status), label = (n.col === "TEST" ? n.label : n.id + " " + n.label);
+    if (label.length > 26) label = label.slice(0, 25) + "…";
+    svg += "<g class='node" + (hl && !hl[n.id] ? " dim" : "") + "' data-id='" + esc(n.id) + "'><title>" + esc(n.id + " — " + n.label + (n.status ? " [" + n.status + "]" : "")) +
+      "</title><rect x='" + p.x + "' y='" + p.y + "' width='" + BW + "' height='" + BH + "' rx='4' fill='" + fill[t] + "' stroke='" +
+      (n.id === G.sel ? "var(--accent)" : stroke[t]) + "'" + (n.id === G.sel ? " stroke-width='2.5'" : "") + "/><text x='" + (p.x + 6) + "' y='" + (p.y + 14) + "'>" + esc(label) + "</text></g>"; });
+  svg += "</svg>";
+  var wrap = document.getElementById("graphwrap");
+  wrap.innerHTML = nodes.length ? svg : "<div class='note' style='padding:12px'>Nothing to show for this filter.</div>";
+  wrap.onclick = function (e) { var g = e.target.closest("g.node"); G.sel = g ? g.getAttribute("data-id") : null; drawGraph(); };
+  detail(G.sel, hl);
+}
+
+function detail(id, hl) {
+  var box = document.getElementById("detail"), n = id && byId(D.nodes)[id];
+  if (!n) { box.innerHTML = "<div class='note'>Select an item to see its links.</div>"; return; }
+  var linked = Object.keys(hl || {}).filter(function (x) { return x !== id; }).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+  var html = "<h2>" + esc(n.id) + " " + chip(n.status) + "</h2><div>" + esc(n.label) + "</div><div class='note'>" +
+    esc([n.type, n.release && "release " + n.release, n.epic && "epic " + n.epic].filter(Boolean).join(" · ")) + "</div>";
+  var st = D.stories.filter(function (s) { return s.id === id; })[0];
+  if (st) html += "<div>Implements " + esc(st.implements.join(", ")) + (st.depends_on.length ? " · depends on " + esc(st.depends_on.join(", ")) : "") +
+    "</div><div>Reviews: " + (st.reviews.map(function (r) { return chip(r.verdict, "cycle " + r.cycle + " " + r.verdict); }).join(" ") || "none") +
+    "</div><div>Tests: " + (st.tests.map(function (t) { return esc(t.name) + " → " + esc(t.acs.join(", ")); }).join("; ") || "none listed") + "</div>";
+  html += "<div class='note'>Traces to (" + linked.length + "): " + esc(linked.map(function (x) { return x.indexOf("TEST:") === 0 ? x.split(":").pop() : x; }).join(", ")) + "</div>";
+  box.innerHTML = html;
+}
+
+function matrix() {
+  var el = document.getElementById("t-matrix");
+  el.innerHTML = "<div class='toolbar'><label>Release <select id='m-rel'>" + releaseOptions(false) + "</select></label></div>" +
+    "<div class='note'>Rows: acceptance criteria of the release's requirements. Columns: stories. Green = the story implements it; red row = not covered.</div><div id='m-body' style='overflow:auto'></div>";
+  var sel = document.getElementById("m-rel");
+  var active = D.releases.filter(function (r) { return r.status !== "released"; })[0];
+  if (active) sel.value = active.id;
+  function draw() {
+    var rel = sel.value, sts = D.stories.filter(function (s) { return s.release === rel && s.status !== "removed"; });
+    var reqs = D.nodes.filter(function (n) { return n.col === "REQ" && n.release === rel; });
+    var acs = byId(D.nodes.filter(function (n) { return n.col === "AC"; }));
+    var kids = {}; D.edges.forEach(function (e) { if (byId(reqs)[e[0]] && acs[e[1]]) (kids[e[0]] = kids[e[0]] || []).push(e[1]); });
+    var html = "<table class='matrix'><tr><th>Criterion</th>" + sts.map(function (s) { return "<th title='" + esc(s.title) + "'>" + esc(s.id) + "</th>"; }).join("") + "</tr>";
+    reqs.sort(function (a, b) { return a.id.localeCompare(b.id, undefined, { numeric: true }); }).forEach(function (r) {
+      html += "<tr><td colspan='" + (sts.length + 1) + "'><b>" + esc(r.id + " " + r.label) + "</b> " + chip(r.status) + "</td></tr>";
+      (kids[r.id] || []).sort().forEach(function (ac) { var hit = sts.map(function (s) {
+          return s.implements.indexOf(ac) >= 0 || s.implements.indexOf(r.id) >= 0; });
+        var any = hit.some(Boolean);
+        html += "<tr><td" + (any ? "" : " class='n'") + ">" + esc(ac) + "</td>" + hit.map(function (h) { return "<td class='c" + (h ? " y'>✓" : "'>") + "</td>"; }).join("") + "</tr>"; });
+    });
+    document.getElementById("m-body").innerHTML = reqs.length ? html + "</table>" : "<div class='note'>No requirement in this release.</div>";
+  }
+  sel.onchange = draw; draw();
+}
+
+function quality() {
+  var sev = ["blocker","major","minor","nit"];
+  var rows = D.stories.filter(function (s) { return s.reviews.length || s.tests.length || s.status === "done"; });
+  var html = "<div class='note'>Review cycles and findings come from each story's review record; tests from its implementation record (name → AC).</div>" +
+    "<table><tr><th>Story</th><th>Status</th><th>Review cycles</th>" + sev.map(function (s) { return "<th>" + s + "</th>"; }).join("") + "<th>Tests</th><th>Criteria with a test</th></tr>";
+  rows.forEach(function (s) { var tot = {}; s.reviews.forEach(function (r) { sev.forEach(function (k) { tot[k] = (tot[k] || 0) + (r.findings[k] || 0); }); });
+    var tested = {}; s.tests.forEach(function (t) { t.criteria.forEach(function (c) { tested[c] = true; }); });
+    var crit = s.implements.filter(function (i) { return i.indexOf(".") > 0; });
+    html += "<tr><td><b>" + esc(s.id) + "</b> " + esc(s.title) + "</td><td>" + chip(s.status) + "</td><td>" +
+      (s.reviews.map(function (r) { return chip(r.verdict, r.cycle + " " + r.verdict); }).join(" ") || "-") + "</td>" +
+      sev.map(function (k) { return "<td>" + (tot[k] || "") + "</td>"; }).join("") + "<td>" + s.tests.length + "</td><td>" +
+      (crit.length ? crit.filter(function (c) { return tested[c]; }).length + "/" + crit.length : "-") + "</td></tr>"; });
+  document.getElementById("t-quality").innerHTML = rows.length ? html + "</table>" : "<div class='note'>No story has been built yet.</div>";
+}
+
+function register() {
+  var html = "<div class='grid'><div class='card'><h2>Assumptions and open questions</h2><table><tr><th>Id</th><th>Statement</th><th>Status</th><th>Impacts</th></tr>" +
+    D.register.slice().sort(function (a, b) { return (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1); }).map(function (r) {
+      return "<tr><td>" + esc(r.id) + "</td><td>" + esc(r.statement) + (r.resolution ? "<div class='note'>" + esc(r.resolution) + "</div>" : "") +
+        "</td><td>" + chip(r.status + (r.blocking === "yes" ? " blocking" : ""), r.status + (r.blocking === "yes" ? ", blocking" : "")) +
+        "</td><td>" + esc((r.impacts || []).join(", ")) + "</td></tr>"; }).join("") + "</table></div>";
+  html += "<div class='card'><h2>Change requests</h2><table><tr><th>Id</th><th>Title</th><th>Type</th><th>Status</th></tr>" +
+    D.crs.map(function (c) { return "<tr><td>" + esc(c.id) + "</td><td>" + esc(c.title) + "</td><td>" + esc(c.change_type + " " + c.class + (c.quick ? " quick" : "")) +
+      "</td><td>" + chip(c.status) + "</td></tr>"; }).join("") + "</table></div></div>";
+  document.getElementById("t-register").innerHTML = html;
+}
+
+function historyTab() {
+  document.getElementById("t-history").innerHTML = "<div class='card'><table><tr><th>Date</th><th>Event</th></tr>" + D.history.map(function (h) {
+    return "<tr><td>" + esc(h.date.replace("T", " ").replace("Z", "")) + "</td><td>" + esc(h.text) + "</td></tr>"; }).join("") + "</table></div>";
+}
+
+function mermaidTab() {
+  var keys = Object.keys(D.mermaid);
+  document.getElementById("t-mermaid").innerHTML = "<div class='note'>Mermaid source of the traceability per release (business goal → requirement → story → epic). " +
+    "It is also in docs/scope/reports/trace.md (run scope.py trace), which GitHub, GitLab and IDE previews render.</div>" +
+    (keys.length ? keys.map(function (k) { return "<div class='card' style='margin-bottom:12px'><h2>" + esc(k) +
+      " <button class='copy' data-k='" + esc(k) + "'>Copy</button></h2><pre>" + esc(D.mermaid[k]) + "</pre></div>"; }).join("") : "<div class='note'>No requirement yet.</div>");
+  document.getElementById("t-mermaid").onclick = function (e) { var k = e.target.getAttribute("data-k");
+    if (k && navigator.clipboard) navigator.clipboard.writeText(D.mermaid[k]).then(function () { e.target.textContent = "Copied"; }); };
+}
+
+function init() {
+  if (!D) { document.body.innerHTML = "<p style='padding:20px'>No data: generate this page with scope.py dashboard.</p>"; return; }
+  document.getElementById("title").textContent = D.project + " — SCOPE dashboard";
+  document.getElementById("subtitle").innerHTML = "Generated " + esc(D.generated) + " from docs/scope/ · SCOPE " + esc(D.scope_version) +
+    (LIVE ? "<span class='chip ok live'>live</span>" : " · regenerated by every scope.py command");
+  nav(); overview(); board(); matrix(); quality(); register(); historyTab(); mermaidTab();
+  if (LIVE) { var token = null; setInterval(function () { fetch("/token", { cache: "no-store" }).then(function (r) { return r.text(); })
+    .then(function (t) { if (token && t !== token) location.reload(); token = t; }).catch(function () {}); }, 2000); }
+}
+init();
+</script>
+</body>
+</html>
